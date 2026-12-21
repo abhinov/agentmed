@@ -14,7 +14,7 @@ On 455 public scans, the second model improved on the first. But the router fail
 
 1. **Maker:** Llama 3.2 90B Vision grades the scan from 0 (no DR) to 4 (proliferative DR) and reports its confidence.
 2. **Router:** the scan goes to a second model if the Maker's confidence is below a fixed threshold (96 for Llama) or its grade is 3 or higher.
-3. **Checker:** a GPT-4o-family model grades the same scan independently. If it returns a valid grade, that grade replaces the Maker's.
+3. **Checker:** GPT-4o grades the same scan independently. If it returns a valid grade, that grade replaces the Maker's.
 4. **Risk score:** confidence and disagreement combine into one of three outcomes: auto-triage, review required, or hard deferral.
 
 Scans that skip the Checker are marked for auto-triage.
@@ -26,10 +26,10 @@ Tested on 455 scans from the [IDRiD](https://ieee-dataport.org/open-access/india
 | Approach | Exact-grade accuracy | Moderate or worse DR detected |
 |---|---|---|
 | Llama alone (Maker) | 41.98% (191/455) | 171/304 (56%) |
-| GPT alone (separate run) | 45.27% (206/455) | 185/304 (61%) |
-| **AgentMed (Llama + GPT)** | **46.15% (210/455)** | **167/304 (55%)** |
+| GPT-4o alone (separate run) | 45.27% (206/455) | 185/304 (61%) |
+| **AgentMed (Llama + GPT-4o)** | **46.15% (210/455)** | **167/304 (55%)** |
 
-Always guessing the most common grade would score 34.29%. In the GPT-only run, five scans returned no valid grade and are counted as wrong.
+Always guessing the most common grade would score 34.29%. In the GPT-4o-only run, five scans returned no valid grade and are counted as wrong.
 
 **What worked**
 
@@ -38,7 +38,7 @@ Always guessing the most common grade would score 34.29%. In the GPT-only run, f
 
 **What didn't**
 
-- AgentMed did not clearly beat GPT alone. The gap is four scans.
+- AgentMed did not clearly beat GPT-4o alone. The gap is four scans.
 - It detected slightly less moderate-or-worse disease than either model alone.
 - It marked 327 scans as safe for auto-triage. Of those, 133 had moderate or worse DR but were graded as no DR, including 49 with severe or proliferative disease.
 
@@ -54,7 +54,7 @@ Always guessing the most common grade would score 34.29%. In the GPT-only run, f
 
 Because "no DR" always came with 100% confidence, those scans never reached the Checker. That is where all 133 dangerous misses were.
 
-**A second opinion only helps if the right cases reach it.** The Checker could not fix errors it never saw. Run on its own, GPT graded 32 of those 133 scans as moderate or worse, so better routing would help but would not be enough.
+**A second opinion only helps if the right cases reach it.** The Checker could not fix errors it never saw. Run on its own, GPT-4o graded 32 of those 133 scans as moderate or worse, so better routing would help but would not be enough.
 
 **Accuracy is the wrong headline metric for triage.** Accuracy rose while detection of moderate-or-worse disease fell slightly. For triage, the first question is how many sick patients were told they were fine.
 
@@ -69,6 +69,7 @@ Because "no DR" always came with 100% confidence, those scans never reached the 
 ## Limits
 
 - One small public dataset, one run per model, and no separate test set.
+- The GPT-4o-only run used an earlier, single-model version of `src/pipeline.py` that is not in the repo.
 - The grades come from general-purpose models, not models trained for retinal imaging.
 - Thresholds are fixed. `consensus_engine.py` can suggest a new one from past results, but it does not update itself.
 - The model weights in `consensus_engine.py` (such as 0.92 for GPT) are assumptions, not measured accuracy.
